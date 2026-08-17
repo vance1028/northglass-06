@@ -50,7 +50,10 @@ func (r *Resource) HasActiveOverlap(start, end time.Time) (Reservation, bool) {
 		if res.Status != ReservationStatusActive {
 			continue
 		}
-		if !start.After(res.EndTime) && !res.StartTime.After(end) {
+		// Two windows overlap only when each starts strictly before the other
+		// ends. This treats back-to-back bookings (one ends exactly when the
+		// next begins) as compatible, while still rejecting genuine overlaps.
+		if start.Before(res.EndTime) && res.StartTime.Before(end) {
 			return res, true
 		}
 	}
