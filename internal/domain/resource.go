@@ -50,7 +50,7 @@ func (r *Resource) HasActiveOverlap(start, end time.Time) (Reservation, bool) {
 		if res.Status != ReservationStatusActive {
 			continue
 		}
-		if !start.After(res.EndTime) && !res.StartTime.After(end) {
+		if start.Before(res.EndTime) && res.StartTime.Before(end) {
 			return res, true
 		}
 	}
